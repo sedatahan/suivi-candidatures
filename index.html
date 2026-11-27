@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="2026.11.27-1">
-<meta name="app-update-level" content="major">
+<meta name="app-version" content="2026.11.27-3">
+<meta name="app-update-level" content="minor">
 <title>Suivi Candidatures</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2949,6 +2949,11 @@ function estIOS() {
 }
 
 // Met à jour l'apparence du bouton selon l'état actuel de l'abonnement
+// L'abonnement push appartient à un profil : sur un appareil déjà abonné par un autre profil,
+// le nouveau profil voit les notifications désactivées et doit les activer lui-même.
+let pushAbonne = false;
+function pushProprietaire() { try { return localStorage.getItem('cap_push_user') || ''; } catch(e) { return ''; } }
+function pushEstAMoi() { const o = pushProprietaire(); return !o || o === currentUser; }   // sans mémoire : ancien abonnement, on le garde
 async function updatePushButtonState() {
   const btn = document.getElementById('btn-push');
   const mainToggle = document.getElementById('mprofil-notif-main');
@@ -2961,7 +2966,10 @@ async function updatePushButtonState() {
   try {
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.getSubscription();
-    if (sub) {
+    if (sub && !pushProprietaire() && currentUser) { try { localStorage.setItem('cap_push_user', currentUser); } catch(e) {} }
+    const aMoi = !!sub && pushEstAMoi();
+    pushAbonne = aMoi;
+    if (aMoi) {
       btn.textContent = '🔔 Rappels activés';
       btn.title = 'Désactiver les rappels';
       if (mainToggle) mainToggle.checked = true;
@@ -2970,7 +2978,7 @@ async function updatePushButtonState() {
       btn.title = 'Activer les rappels';
       if (mainToggle) mainToggle.checked = false;
     }
-    setNotifSubTogglesDisabled(!sub);
+    setNotifSubTogglesDisabled(!aMoi);
   } catch (err) { /* silencieux : l'état reste par défaut */ }
 }
 
@@ -2988,7 +2996,7 @@ async function togglePushSubscription() {
   const reg = await navigator.serviceWorker.ready;
   const subExistante = await reg.pushManager.getSubscription();
 
-  if (subExistante) {
+  if (subExistante && pushEstAMoi()) {
     // Déjà abonné → on désactive
     try {
       await subExistante.unsubscribe();
@@ -2997,6 +3005,7 @@ async function togglePushSubscription() {
         body: new URLSearchParams({ code: currentUser, endpoint: subExistante.endpoint })
       });
     } catch (err) { /* on met quand même à jour l'UI */ }
+    try { localStorage.removeItem('cap_push_user'); } catch(e) {}
     updatePushButtonState();
     return;
   }
@@ -3009,10 +3018,12 @@ async function togglePushSubscription() {
       showError('Permission refusée. Vous pouvez la réactiver dans les réglages du navigateur.');
       return;
     }
-    const sub = await reg.pushManager.subscribe({
+    // Appareil déjà abonné par un autre profil : on réutilise l'abonnement, il est simplement rattaché à ce profil
+    const sub = subExistante || await reg.pushManager.subscribe({
       userVisibleOnly: true,
       applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
     });
+    try { localStorage.setItem('cap_push_user', currentUser); } catch(e) {}
     await fetch(gsUrl('save_push_subscription'), {
       method: 'POST',
       body: new URLSearchParams({
@@ -3549,8 +3560,7 @@ function renderProfilMobile() {
     }
   }
 
-  loadMobileNotifPrefs();
-  updatePushButtonState();
+  updatePushButtonState().then(loadMobileNotifPrefs);
   const verEl = document.getElementById('mprofil-version');
   if (verEl) verEl.textContent = libelleVersion();
 }
@@ -3585,7 +3595,7 @@ function loadMobileNotifPrefs() {
 }
 
 // Préférences de notification de cet appareil (relances / nouvelles places).
-// Valeurs par défaut : tout activé.
+// Valeurs par défaut : tout activé (l'interrupteur principal, lui, est désactivé tant que le jeune n'active pas les notifications).
 function getNotifPrefs() {
   let prefs = { relances: true, places: true, rapport: true, recrutements: true };
   try {
@@ -3645,7 +3655,7 @@ function saveMobileNotifPrefs() {
 
 async function toggleMainNotifMobile() {
   const mainOn = document.getElementById('mprofil-notif-main');
-  // À l'activation, les trois réglages repartent tous activés
+  // À l'activation, les réglages repartent tous activés
   if (mainOn && mainOn.checked) {
     try { localStorage.setItem('cap_notif_prefs', JSON.stringify({ relances: true, places: true, rapport: true, recrutements: true })); } catch (e) {}
     loadMobileNotifPrefs();
@@ -5394,6 +5404,12 @@ function ouvrirNotif(id) {
   const versCandidatures = (opts) => { if (isMobileLayout()) goMobile('youth', opts); else { renderYouth(); showScreen('youth'); } };
   switch (n.cible) {
     case 'relances': versCandidatures({ relances: true }); break;
+    case (n.cible || '').indexOf('candidature:') === 0 ? n.cible : '__aucun__': {
+      const idc = n.cible.slice('candidature:'.length);
+      versCandidatures();
+      setTimeout(() => { if ((allData[currentUser] || []).some(i => i.id === idc)) openModal(idc); }, 350);
+      break;
+    }
     case 'candidatures': versCandidatures(); break;
     case 'annonces': versAlertes(); break;
     case 'recrutements': versAlertes(); montrerQuandPret('.rec-card', false); break;
