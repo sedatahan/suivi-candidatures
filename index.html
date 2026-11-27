@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="2026.11.20-1">
-<meta name="app-update-level" content="minor">
+<meta name="app-version" content="2026.11.27-1">
+<meta name="app-update-level" content="major">
 <title>Suivi Candidatures</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -792,6 +792,48 @@ body {
   color: var(--text); cursor: pointer; font-family: 'DM Sans', sans-serif;
 }
 .alertes-body { padding: 20px 16px 40px; max-width: 600px; margin: 0 auto; }
+/* Recrutements en direct */
+.rec-section-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.rec-section-title { font-family:'Space Grotesk','DM Sans',sans-serif; font-size:18px; font-weight:600; color:var(--text); }
+.rec-voir-tout { background:none; border:1.5px solid var(--border); border-radius:20px; padding:0 14px; min-height:44px; font:inherit; font-size:14px; color:var(--text); cursor:pointer; white-space:nowrap; }
+.rec-vide { font-size:15px; color:var(--text2); margin:0 0 12px; max-width:65ch; }
+.rec-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:12px; overflow:hidden; }
+.rec-note { padding:10px 16px; background:var(--reportee-bg); color:var(--reportee-text); font-size:14px; line-height:1.45; }
+.rec-head { padding:16px; }
+.rec-titre { font-family:'Space Grotesk','DM Sans',sans-serif; font-size:17px; font-weight:600; color:var(--text); margin:0 0 6px; }
+.rec-meta { font-size:15px; color:var(--text2); line-height:1.5; }
+.rec-compte { display:inline-block; margin-top:10px; padding:3px 12px; border-radius:20px; background:var(--accent-light); color:var(--accent); font-size:14px; font-weight:600; }
+.rec-lien { display:inline-block; margin-top:10px; margin-left:10px; font-size:14px; color:var(--accent); }
+.rec-prec-event { margin-top:10px; font-size:14px; color:var(--text); }
+.rec-ent { border-top:1px solid var(--border); }
+.rec-ent > summary { list-style:none; cursor:pointer; padding:12px 16px; min-height:44px; display:block; }
+.rec-ent > summary::-webkit-details-marker { display:none; }
+.rec-ent-nom { font-size:16px; font-weight:600; color:var(--text); }
+.rec-ent-nom::after { content:'+'; float:right; font-weight:400; color:var(--text2); }
+.rec-ent[open] .rec-ent-nom::after { content:'\2212'; }
+.rec-tag { display:inline-block; margin-left:8px; padding:1px 8px; border-radius:10px; background:var(--accent-light); color:var(--accent); font-size:12px; font-weight:600; vertical-align:middle; }
+.rec-prec { margin-top:4px; font-size:14px; color:var(--text2); }
+.rec-ent-corps { padding:0 16px 14px; }
+.rec-metiers { margin:0 0 12px; padding-left:18px; font-size:15px; color:var(--text); line-height:1.6; }
+.rec-note-ent { margin:0 -16px 10px; }
+.rec-rend { display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin:0 0 10px; }
+.rec-rend-btn { border:1.5px solid var(--accent); background:none; color:var(--accent); border-radius:20px; padding:0 16px; min-height:44px; font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
+.rec-rend-btn.on { background:var(--accent); color:#fff; }
+.rec-recruteur-label { font-size:13px; color:var(--text2); margin-top:4px; }
+.rec-recruteur { width:100%; box-sizing:border-box; min-height:44px; padding:0 12px; border:1.5px solid var(--border); border-radius:10px; background:var(--surface, #fff); color:var(--text); font:inherit; font-size:16px; }
+.rec-metier { padding:10px 0; border-top:1px solid var(--border); }
+.rec-metier:first-of-type { border-top:0; }
+.rec-metier.fav .rec-metier-nom { font-weight:600; }
+.rec-metier-nom a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
+.rec-etoile { color:var(--accent); margin-left:6px; font-size:15px; vertical-align:middle; }
+.rec-metier-nom .rec-etoile { margin-left:0; }
+.rec-metier-nom { font-size:15px; line-height:1.4; margin-bottom:8px; }
+.rec-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.rec-chip { border:1.5px solid var(--border); background:none; border-radius:20px; padding:0 12px; min-height:44px; font:inherit; font-size:14px; color:var(--text); cursor:pointer; text-align:left; }
+.rec-chip.on { border-color:var(--accent); color:var(--accent); font-weight:600; }
+.rec-retirees { padding:10px 16px 14px; border-top:1px solid var(--border); font-size:14px; color:var(--text2); }
+@media (prefers-reduced-motion: no-preference) { .rec-ent-corps { animation: recOuvre .2s cubic-bezier(.16,1,.3,1); } }
+@keyframes recOuvre { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
 .alerte-card {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
@@ -1662,6 +1704,88 @@ tr:last-child td { border-bottom: none; }
 #coach .coach-next{background:var(--m-accent, #3730A3);color:oklch(98% 0.005 80);border:none;border-radius:12px;padding:10px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#coach .coach-spot,#coach .coach-bubble{transition:none}}
 .mprofil-tuto-btn{width:100%;background:none;border:1.5px solid var(--m-border, #ddd);border-radius:14px;padding:12px;font:inherit;font-size:15px;color:var(--m-ink, #2b2118);cursor:pointer}
+
+/* ── Carte « Recrutement en direct » : palette Cité des métiers (à régler ici, une seule fois) ── */
+:root {
+  --cdm-primary: #06152B;       /* bandeau */
+  --cdm-primary-ink: #FFFFFF;   /* texte sur le bandeau */
+  --cdm-accent: #F6BB43;        /* jaune du site : sous-titre, pastille, étiquettes */
+  --cdm-accent-ink: #06152B;    /* texte sur le jaune */
+  --cdm-soft: #EEF1F6;          /* fond clair des notes */
+  --cdm-ink: #1D2B3F;           /* titres et textes */
+  --cdm-grey: #666F7E;          /* textes secondaires */
+  --cdm-line: #E0E3E8;          /* filets */
+}
+.rec-card { border-color: var(--cdm-line); box-shadow: 0 2px 10px rgba(6,21,43,.08); }
+.rec-head { background: var(--cdm-primary); color: var(--cdm-primary-ink); padding: 20px 16px; }
+.rec-kicker { font-size: 14px; font-weight: 500; color: var(--cdm-accent); margin-bottom: 4px; }
+.rec-head .rec-titre, .rec-head .rec-meta, .rec-head .rec-prec-event { color: var(--cdm-primary-ink); }
+.rec-head .rec-compte { background: var(--cdm-accent); color: var(--cdm-accent-ink); }
+.rec-head .rec-lien { color: var(--cdm-accent); text-decoration: underline; text-underline-offset: 3px; }
+.rec-note { background: var(--cdm-soft); color: var(--cdm-ink); }
+.rec-ent { border-top-color: var(--cdm-line); }
+.rec-ent-nom, .rec-metier-nom, .rec-metiers { color: var(--cdm-ink); }
+.rec-tag { background: var(--cdm-accent); color: var(--cdm-accent-ink); }
+.rec-etoile { color: var(--cdm-primary); }
+.rec-rend-btn { border-color: var(--cdm-primary); color: var(--cdm-primary); }
+.rec-rend-btn.on { background: var(--cdm-primary); color: var(--cdm-primary-ink); }
+.rec-chip.on { border-color: var(--cdm-primary); color: var(--cdm-primary); }
+
+/* ── Mes rencontres : menu déroulant au pied de la carte ── */
+.renc-section { border-top: 1px solid var(--cdm-line); background: var(--surface); }
+.renc-summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 16px; font-size: 16px; font-weight: 700; background: var(--cdm-accent); color: var(--cdm-accent-ink); }
+.renc-summary::-webkit-details-marker { display: none; }
+.renc-chevron { width: 10px; height: 10px; border-right: 2px solid var(--cdm-accent-ink); border-bottom: 2px solid var(--cdm-accent-ink); transform: rotate(45deg); margin-right: 4px; }
+.renc-section[open] .renc-chevron { transform: rotate(-135deg); }
+.renc-item { padding: 14px 16px; border-top: 1px solid var(--cdm-line); display: flex; flex-direction: column; gap: 6px; background: var(--surface); }
+.renc-nom { font-family: 'Space Grotesk','DM Sans',sans-serif; font-size: 16px; font-weight: 600; color: var(--cdm-ink); }
+.renc-meta { font-size: 14px; color: var(--cdm-grey); line-height: 1.45; }
+.renc-label { font-size: 13px; color: var(--cdm-grey); margin-top: 6px; }
+.renc-champ { width: 100%; min-height: 44px; padding: 10px 12px; border: 1.5px solid var(--cdm-line); border-radius: 10px; background: var(--surface); color: var(--cdm-ink); font: inherit; font-size: 16px; resize: vertical; }
+.renc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.renc-btn { border: 1.5px solid var(--cdm-primary); background: none; color: var(--cdm-primary); border-radius: 20px; padding: 0 16px; min-height: 44px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.renc-btn[disabled] { border-color: var(--cdm-line); color: var(--cdm-grey); cursor: default; }
+#recrutements-zone { width: 100%; }
+
+/* ── Bandeau « Nouveautés » ── */
+.nouv-banner { display: flex; align-items: center; gap: 12px; background: var(--cdm-primary); color: var(--cdm-primary-ink); border-radius: 14px; padding: 12px 8px 12px 16px; margin-bottom: 14px; }
+.nouv-texte { flex: 1; min-width: 0; }
+.nouv-titre { font-family: 'Space Grotesk','DM Sans',sans-serif; font-weight: 600; font-size: 16px; color: var(--cdm-accent); }
+.nouv-desc { font-size: 14px; line-height: 1.4; margin-top: 2px; }
+.nouv-voir { flex: 0 0 auto; background: var(--cdm-accent); color: var(--cdm-accent-ink); border: none; border-radius: 20px; padding: 0 14px; min-height: 44px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.nouv-fermer { flex: 0 0 auto; width: 44px; height: 44px; background: none; border: none; color: var(--cdm-primary-ink); font-size: 22px; line-height: 1; cursor: pointer; }
+
+/* ── Pastille de notifications ── */
+.notif-bell { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: none; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.notif-bell svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.notif-bell-float { position: fixed; top: calc(22px + var(--safe-top)); right: 12px; z-index: 120; box-shadow: var(--shadow); }
+.notif-bell.visible { display: flex; }
+.notif-count { position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: oklch(52% 0.19 25); color: #fff; font-size: 12px; font-weight: 600; display: none; align-items: center; justify-content: center; border: 2px solid var(--surface); }
+.notif-count.on { display: flex; }
+.notif-desktop { display: none; }
+@media (max-width: 480px) { #screen-youth .mcand-header-m { margin-top: 52px; } }
+@media (min-width: 481px) { .notif-bell-float { display: none !important; } .notif-desktop.visible { display: flex; } }
+@media (max-width: 480px) { .notif-desktop { display: none !important; } }
+.notif-overlay { position: fixed; inset: 0; z-index: 300; background: rgba(20,16,12,.35); display: none; align-items: flex-start; justify-content: center; }
+.notif-overlay.open { display: flex; }
+.notif-panel { background: var(--surface); width: calc(100% - 24px); max-width: 420px; max-height: calc(100vh - 100px - var(--safe-top)); margin: calc(74px + var(--safe-top)) 12px 0; border-radius: 16px; box-shadow: 0 8px 28px rgba(6,21,43,.22); display: flex; flex-direction: column; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) { .notif-overlay.open .notif-panel { animation: notifDescend .22s cubic-bezier(.16,1,.3,1); } }
+@keyframes notifDescend { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@media (min-width: 481px) { .notif-overlay { justify-content: flex-end; } .notif-panel { margin: 66px 20px 0 0; } }
+.notif-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 10px; border-bottom: 1px solid var(--border); }
+.notif-titre { font-family: 'Space Grotesk','DM Sans',sans-serif; font-size: 17px; font-weight: 600; color: var(--text); }
+.notif-top > div:last-child { display: flex; flex-wrap: nowrap; gap: 2px; }
+.notif-top button { background: none; border: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 600; min-height: 44px; padding: 0 8px; cursor: pointer; white-space: nowrap; }
+.notif-liste { overflow-y: auto; padding: 4px 0 12px; }
+.notif-item { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--border); padding: 12px 16px; min-height: 56px; font: inherit; color: var(--text); cursor: pointer; }
+.notif-item.non-lu { background: var(--accent-light); }
+.notif-point { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; background: transparent; }
+.notif-item.non-lu .notif-point { background: var(--accent); }
+.notif-item-titre { font-size: 15px; font-weight: 500; }
+.notif-item.non-lu .notif-item-titre { font-weight: 700; }
+.notif-item-corps { font-size: 14px; color: var(--text2); line-height: 1.4; margin-top: 2px; }
+.notif-item-date { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.notif-vide { padding: 24px 16px; font-size: 15px; color: var(--text2); }
 </style>
 </head>
 <body>
@@ -1789,6 +1913,8 @@ tr:last-child td { border-bottom: none; }
       </div>
     </div>
 
+    <div class="nouv-zone"></div>
+
     <div class="mdash-stats-row" id="mdash-stats">
       <div class="mdash-stat"><div class="mdash-stat-num" id="mdstat-envoyee">0</div><div class="mdash-stat-lbl">Envoyées</div></div>
       <div class="mdash-stat"><div class="mdash-stat-num" id="mdstat-entretien">0</div><div class="mdash-stat-lbl">Entretiens</div></div>
@@ -1897,6 +2023,7 @@ tr:last-child td { border-bottom: none; }
     <div class="header-brand" id="youth-brand" ondblclick="return false">Candidatures</div>
     <div class="header-user">
       <span class="header-badge" id="youth-header-code"></span>
+      <button type="button" class="notif-bell notif-desktop" onclick="ouvrirNotifs()" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg><span class="notif-count"></span></button>
       <div id="youth-favoris-header" style="display:flex;gap:4px;align-items:center;margin-right:6px">
         <button class="btn-logout favori-pill-mobile" onclick="openFavorisModal()" title="Mes projets" style="display:none;font-size:13px">★</button>
       </div>
@@ -1922,6 +2049,7 @@ tr:last-child td { border-bottom: none; }
       <button onclick="clearMobileRelanceFilter()">Afficher toutes les candidatures</button>
     </div>
     <button class="mcand-fab-m" onclick="openModal()" aria-label="Ajouter une candidature">+</button>
+    <div class="nouv-zone"></div>
     <div class="stats-row" id="youth-stats">
       <div class="stat-card" onclick="showStats()"><div class="stat-num" id="stat-total">—</div><div class="stat-lbl">Total</div></div>
       <div class="stat-card" onclick="showStats()" ><div class="stat-num" id="stat-entretien" style="color:var(--entretien-dot)">—</div><div class="stat-lbl">Entretiens</div></div>
@@ -1988,6 +2116,7 @@ tr:last-child td { border-bottom: none; }
       <div style="font-size:12px;color:var(--text2)" id="alertes-sub">Annonces correspondant à vos projets</div>
     </div>
   </div>
+  <div class="alertes-body" id="recrutements-zone" style="padding-bottom:0"></div>
   <div class="alertes-body" id="alertes-body">
     <!-- Contenu généré dynamiquement -->
   </div>
@@ -2050,6 +2179,13 @@ tr:last-child td { border-bottom: none; }
         <span>Rapport de stage</span>
         <label class="mprofil-switch">
           <input type="checkbox" id="mprofil-notif-rapport" onchange="saveMobileNotifPrefs()">
+          <span class="mprofil-switch-track"></span>
+        </label>
+      </div>
+      <div class="mprofil-toggle-row mprofil-toggle-sub">
+        <span>Recrutements en direct</span>
+        <label class="mprofil-switch">
+          <input type="checkbox" id="mprofil-notif-recrutements" onchange="saveMobileNotifPrefs()">
           <span class="mprofil-switch-track"></span>
         </label>
       </div>
@@ -2411,6 +2547,13 @@ tr:last-child td { border-bottom: none; }
   </div>
 </div>
 <div id="toast" class="toast"></div>
+<button type="button" id="notif-bell-float" class="notif-bell notif-bell-float" onclick="ouvrirNotifs()" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg><span class="notif-count"></span></button>
+<div id="notif-overlay" class="notif-overlay" onclick="if(event.target===this)fermerNotifs()">
+  <div class="notif-panel" role="dialog" aria-modal="true" aria-labelledby="notif-titre">
+    <div class="notif-top"><div class="notif-titre" id="notif-titre">Notifications</div><div><button type="button" onclick="marquerToutesLues()">Tout marquer comme lu</button><button type="button" onclick="fermerNotifs()" aria-label="Fermer">Fermer</button></div></div>
+    <div class="notif-liste" id="notif-liste"></div>
+  </div>
+</div>
 
 <!-- ══ NAVIGATION BAS DE PAGE (mobile) ═══════════════════════════════════════ -->
 <nav id="mobile-bottom-nav" class="mobile-bottom-nav">
@@ -2497,6 +2640,7 @@ async function restoreSession() {
       renderDashboardMobile();
       checkFavorisBanner();
       prechargerAlertes(user);
+      loadRecrutements();
     }
   } catch(e) {
     clearSession();
@@ -2876,7 +3020,8 @@ async function togglePushSubscription() {
         subscription: JSON.stringify(sub),
         relances: String(getNotifPrefs().relances),
         places: String(getNotifPrefs().places),
-        rapport: String(getNotifPrefs().rapport)
+        rapport: String(getNotifPrefs().rapport),
+        recrutements: String(getNotifPrefs().recrutements)
       })
     });
   } catch (err) {
@@ -2889,6 +3034,12 @@ async function togglePushSubscription() {
 
 let currentUser = null;
 let currentRole = null;
+let notifJournal = [];          // journal des notifications (pastille)
+let notifDernierChargement = 0;
+const ECRANS_CLOCHE = ['dashboard', 'youth', 'alertes', 'profil'];
+let notifLuLocal = new Set();
+try { notifLuLocal = new Set(JSON.parse(localStorage.getItem('cap_notif_lues') || '[]')); } catch(e) {}
+const rencOuverts = {};
 let allData = {};
 let editingId = null;
 let pendingAlertId = null; // ID alerte en attente de confirmation via saveCandidature
@@ -3116,6 +3267,7 @@ async function loginYouth() {
     updatePushButtonState();
     // Charger alertes + postulées en arrière-plan pour afficher la pastille dès le login
     prechargerAlertes(code);
+    loadRecrutements();
     saveSession();
   } catch(e) {
     showError('Erreur de connexion. Vérifie ta connexion internet.');
@@ -3167,7 +3319,7 @@ async function loginCounselor() {
 
 function logout() {
   youthTutoRemote = '';
-  currentUser = null; currentRole = null; currentConseiller = null; youthConseiller = ''; allData = {}; youthFilter = 'all'; youthFavoris = []; alertesData = []; alertesPostulees = new Set(); favorisBannerDismissed = false; mobileOnlyRelances = false;
+  currentUser = null; currentRole = null; currentConseiller = null; youthConseiller = ''; allData = {}; youthFilter = 'all'; youthFavoris = []; alertesData = []; alertesPostulees = new Set(); favorisBannerDismissed = false; mobileOnlyRelances = false; notifJournal = []; notifDernierChargement = 0;
   alertesData = []; alertesPostulees = new Set();
   clearSession();
   showScreen('login');
@@ -3219,6 +3371,9 @@ function showScreen(name) {
   updateMobileNav(name);
   if (typeof tutoOnScreen === 'function' && ['dashboard','youth','alertes','profil'].indexOf(name) >= 0) setTimeout(() => tutoOnScreen(name), 300);
   if (name === 'counselor' && typeof tutoConseillerOnScreen === 'function') setTimeout(tutoConseillerOnScreen, 900);
+  if (name === 'alertes' && typeof loadRecrutements === 'function') loadRecrutements();
+  if (typeof majCloche === 'function') majCloche(name);
+  if (typeof renderNouveautes === 'function' && (name === 'dashboard' || name === 'youth')) renderNouveautes();
 }
 
 // ── NAVIGATION MOBILE (Dashboard / Mes candidatures / Annonces / Profil) ─────
@@ -3412,7 +3567,7 @@ function setNotifSubTogglesDisabled(disabled) {
 }
 
 function loadMobileNotifPrefs() {
-  let prefs = { relances: true, places: true, rapport: true };
+  let prefs = { relances: true, places: true, rapport: true, recrutements: true };
   try {
     const raw = localStorage.getItem('cap_notif_prefs');
     if (raw) prefs = Object.assign(prefs, JSON.parse(raw));
@@ -3423,6 +3578,8 @@ function loadMobileNotifPrefs() {
   if (relEl) relEl.checked = prefs.relances;
   if (placesEl) placesEl.checked = prefs.places;
   if (rapEl) rapEl.checked = prefs.rapport;
+  const recEl = document.getElementById('mprofil-notif-recrutements');
+  if (recEl) recEl.checked = prefs.recrutements;
   const mainEl = document.getElementById('mprofil-notif-main');
   setNotifSubTogglesDisabled(!(mainEl && mainEl.checked));
 }
@@ -3430,7 +3587,7 @@ function loadMobileNotifPrefs() {
 // Préférences de notification de cet appareil (relances / nouvelles places).
 // Valeurs par défaut : tout activé.
 function getNotifPrefs() {
-  let prefs = { relances: true, places: true, rapport: true };
+  let prefs = { relances: true, places: true, rapport: true, recrutements: true };
   try {
     const raw = localStorage.getItem('cap_notif_prefs');
     if (raw) prefs = Object.assign(prefs, JSON.parse(raw));
@@ -3454,7 +3611,8 @@ async function syncPushPrefsToServer(prefs) {
         endpoint: sub.endpoint,
         relances: String(prefs.relances),
         places: String(prefs.places),
-        rapport: String(prefs.rapport)
+        rapport: String(prefs.rapport),
+        recrutements: String(prefs.recrutements)
       })
     });
     let ok = true;
@@ -3467,7 +3625,8 @@ async function syncPushPrefsToServer(prefs) {
           subscription: JSON.stringify(sub),
           relances: String(prefs.relances),
           places: String(prefs.places),
-          rapport: String(prefs.rapport)
+          rapport: String(prefs.rapport),
+          recrutements: String(prefs.recrutements)
         })
       });
     }
@@ -3478,7 +3637,8 @@ function saveMobileNotifPrefs() {
   const relEl = document.getElementById('mprofil-notif-relances');
   const placesEl = document.getElementById('mprofil-notif-places');
   const rapEl = document.getElementById('mprofil-notif-rapport');
-  const prefs = { relances: relEl ? relEl.checked : true, places: placesEl ? placesEl.checked : true, rapport: rapEl ? rapEl.checked : true };
+  const recEl = document.getElementById('mprofil-notif-recrutements');
+  const prefs = { relances: relEl ? relEl.checked : true, places: placesEl ? placesEl.checked : true, rapport: rapEl ? rapEl.checked : true, recrutements: recEl ? recEl.checked : true };
   try { localStorage.setItem('cap_notif_prefs', JSON.stringify(prefs)); } catch (e) {}
   syncPushPrefsToServer(prefs);
 }
@@ -3487,7 +3647,7 @@ async function toggleMainNotifMobile() {
   const mainOn = document.getElementById('mprofil-notif-main');
   // À l'activation, les trois réglages repartent tous activés
   if (mainOn && mainOn.checked) {
-    try { localStorage.setItem('cap_notif_prefs', JSON.stringify({ relances: true, places: true, rapport: true })); } catch (e) {}
+    try { localStorage.setItem('cap_notif_prefs', JSON.stringify({ relances: true, places: true, rapport: true, recrutements: true })); } catch (e) {}
     loadMobileNotifPrefs();
   }
   await togglePushSubscription();
@@ -4872,6 +5032,374 @@ function renderAlertesView() {
 function setAlertesView(archives) {
   showingArchives = archives;
   renderAlertesView();
+}
+
+// ── RECRUTEMENTS EN DIRECT ───────────────────────────────────────────────────
+// Données : action get_recrutements (onglet Recrutements, alimenté par CAP-Alertes-Reader).
+// Par défaut, seuls les recrutements liés aux projets favoris du jeune ; « Voir tout » affiche les autres.
+let recrutementsData = [];
+let recrutementsVoirTout = false;
+const lettreRecCache = {};
+
+function recEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function recJours(iso) {
+  const d = new Date(String(iso).slice(0, 10) + 'T12:00:00');
+  const n = new Date(); n.setHours(12, 0, 0, 0);
+  return Math.round((d - n) / 86400000);
+}
+function recCompte(j) { return j < 0 ? 'Terminé' : j === 0 ? "Aujourd'hui" : j === 1 ? 'Demain' : 'Dans ' + j + ' jours'; }
+function recHeure(h) { if (!h) return ''; const p = String(h).split(':'); return parseInt(p[0], 10) + 'h' + (p[1] && p[1] !== '00' ? p[1] : ''); }
+
+// Affichage immédiat avec la dernière version gardée sur l'appareil, puis mise à jour dès que le serveur répond.
+// Préchargement dès la connexion : la carte est déjà prête quand on ouvre l'écran Annonces.
+let recChargement = null;
+function loadRecrutements() {
+  if (currentRole !== 'youth' || !document.getElementById('recrutements-zone')) return Promise.resolve();
+  const cle = 'cap_rec_' + currentUser;
+  if (!recrutementsData.length) {
+    try { const c = JSON.parse(localStorage.getItem(cle) || 'null'); if (Array.isArray(c) && c.length) { recrutementsData = c; renderRecrutements(); } } catch(e) {}
+  }
+  if (recChargement) return recChargement;
+  recChargement = (async () => {
+    try {
+      const res = await fetch(gsUrl('get_recrutements', '&code=' + encodeURIComponent(currentUser || '') + '&favoris=' + encodeURIComponent(youthFavoris.join('|'))));
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        recrutementsData = data;
+        try { localStorage.setItem(cle, JSON.stringify(data)); } catch(e) {}
+      }
+    } catch(e) { /* on garde ce qui est affiché */ }
+    recChargement = null;
+    renderRecrutements();
+  })();
+  return recChargement;
+}
+
+function toggleRecrutementsVoirTout() { recrutementsVoirTout = !recrutementsVoirTout; renderRecrutements(); }
+
+function renderRecrutements() {
+  const zone = document.getElementById('recrutements-zone');
+  if (!zone) return;
+  if (!recrutementsData.length) { zone.innerHTML = ''; return; }
+  const aFavoris = youthFavoris.length > 0;
+  const filtre = aFavoris && !recrutementsVoirTout;
+  const visibles = recrutementsData.map((ev, i) => ({ ev, i })).filter(x => !filtre || x.ev.correspond || x.ev.rend);
+  const autres = recrutementsData.some(ev => !ev.correspond);
+  const bouton = aFavoris && autres
+    ? '<button class="rec-voir-tout" onclick="toggleRecrutementsVoirTout()">' + (recrutementsVoirTout ? 'Seulement mes projets' : 'Voir tout') + '</button>' : '';
+  let html = '<div class="rec-section-head"><div class="rec-section-title">Recrutements en direct</div>' + bouton + '</div>';
+  if (!visibles.length) html += '<p class="rec-vide">Aucun recrutement ne correspond à vos projets pour le moment.</p>';
+  // À venir d'abord (le plus proche en tête), puis les passés (le plus récent en tête)
+  visibles.sort((a, b) => {
+    const pa = recJours(a.ev.date) < 0, pb = recJours(b.ev.date) < 0;
+    if (pa !== pb) return pa ? 1 : -1;
+    return pa ? (a.ev.date < b.ev.date ? 1 : -1) : (a.ev.date < b.ev.date ? -1 : 1);
+  });
+  html += visibles.map(x => renderRecrutementCard(x.ev, x.i)).join('');
+  zone.innerHTML = html;
+}
+
+function renderRecrutementCard(ev, ei) {
+  const j = recJours(ev.date);
+  const date = new Date(String(ev.date).slice(0, 10) + 'T12:00:00').toLocaleDateString('fr-CH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '');
+  const heures = ev.heure_debut ? ' · de ' + recHeure(ev.heure_debut) + (ev.heure_fin ? ' à ' + recHeure(ev.heure_fin) : '') : '';
+  const ents = ev.entreprises.map((e, ci) => ({ e, ci })).sort((a, b) => (b.e.correspond ? 1 : 0) - (a.e.correspond ? 1 : 0));
+  return '<div class="rec-card">'
+    + (ev.note ? '<div class="rec-note">' + recEsc(ev.note) + '</div>' : '')
+    + '<div class="rec-head">'
+    +   '<div class="rec-kicker">Apprentissage AFP/CFC</div>'
+    +   '<h3 class="rec-titre">' + recEsc(ev.titre) + '</h3>'
+    +   '<div class="rec-meta">' + recEsc(date) + recEsc(heures) + '<br>' + recEsc(ev.lieu) + '</div>'
+    +   (ev.commentaire ? '<div class="rec-prec-event">' + recEsc(ev.commentaire) + '</div>' : '')
+    +   '<span class="rec-compte">' + recCompte(j) + '</span>'
+    +   (ev.lien ? '<a class="rec-lien" href="' + recEsc(ev.lien) + '" target="_blank" rel="noopener">Informations pratiques</a>' : '')
+    + '</div>'
+    + ents.map(x => renderRecrutementEntreprise(x.e, ei, x.ci)).join('')
+    + (ev.retirees && ev.retirees.length ? '<div class="rec-retirees">N\'est plus présente : ' + recEsc(ev.retirees.join(', ')) + '</div>' : '')
+    + renderRencontresCard(ev, ei)
+    + '</div>';
+}
+
+function renderRecrutementEntreprise(e, ei, ci) {
+  const aProjet = e.metiers.some(m => m.favori);
+  return '<details class="rec-ent" data-k="' + ei + '-' + ci + '"><summary>'
+    + '<span class="rec-ent-nom">' + recEsc(e.nom)
+    + (aProjet ? '<span class="rec-etoile" title="Correspond à vos projets" aria-label="Correspond à vos projets">★</span>' : '')
+    + (e.nouvelle ? '<span class="rec-tag">Nouvelle</span>' : '') + '</span>'
+    + (e.commentaire ? '<div class="rec-prec">' + recEsc(e.commentaire) + '</div>' : '')
+    + '</summary><div class="rec-ent-corps">'
+    + (e.note ? '<div class="rec-note rec-note-ent">' + recEsc(e.note) + '</div>' : '')
+    + renderRecrutementRend(e, ei, ci)
+    + e.metiers.map((m, mi) => ({ m, mi })).sort((a, b) => (b.m.favori ? 1 : 0) - (a.m.favori ? 1 : 0)).map(({ m, mi }) =>
+        '<div class="rec-metier' + (m.favori ? ' fav' : '') + '">'
+        + '<div class="rec-metier-nom">' + (m.favori ? '<span class="rec-etoile" aria-label="Votre projet">★</span> ' : '')
+        + '<a href="' + recEsc(orientationUrl(m.metier)) + '" target="_blank" rel="noopener" title="Voir la fiche métier sur orientation.ch">' + recEsc(m.metier) + '</a></div>'
+        + '<button class="alerte-btn-lettre" onclick="preparerLettreRecrutement(this,' + ei + ',' + ci + ',' + mi + ')">✉ Préparer ma lettre</button>'
+        + '<div id="rec-lettre-' + ei + '-' + ci + '-' + mi + '"></div>'
+        + '</div>').join('')
+    + '</div></details>';
+}
+
+// « Je m'y rends » : le jeune signale qu'il rencontrera cette entreprise. Après l'événement, il peut
+// indiquer le nom du recruteur et ouvrir un brouillon de mail de remerciement (jamais envoyé automatiquement).
+function renderRecrutementRend(e, ei, ci) {
+  const ev = recrutementsData[ei];
+  let html = '<div class="rec-rend">'
+    + '<button type="button" class="rec-rend-btn' + (e.rend ? ' on' : '') + '" aria-pressed="' + (e.rend ? 'true' : 'false') + '" onclick="toggleRecrutementRend(' + ei + ',' + ci + ')">'
+    + (e.rend ? '✓ Je m\'y rends' : 'Je m\'y rends') + '</button>';
+  return html + '</div>';
+}
+
+async function envoyerRecrutementJeune(ev, ent, rend, recruteur) {
+  const params = '&code=' + encodeURIComponent(currentUser) + '&cle=' + encodeURIComponent(ev.cle)
+    + '&entreprise=' + encodeURIComponent(ent.nom) + '&rend=' + (rend ? 'true' : 'false')
+    + (recruteur !== undefined ? '&recruteur=' + encodeURIComponent(recruteur) : '');
+  const res = await fetch(gsUrl('save_recrutement_jeune', params));
+  const json = await res.json();
+  if (!json || json.success === false) throw new Error((json && json.error) || 'Enregistrement impossible');
+}
+
+async function toggleRecrutementRend(ei, ci) {
+  const ev = recrutementsData[ei], ent = ev.entreprises[ci];
+  const avant = ent.rend;
+  ent.rend = !avant;
+  if (!ent.rend) ent.recruteur = '';
+  ev.rend = ev.entreprises.some(x => x.rend);
+  const ouverts = Array.from(document.querySelectorAll('.rec-ent[open]')).map(d => d.dataset.k);
+  renderRecrutements();
+  document.querySelectorAll('.rec-ent').forEach(d => { if (ouverts.indexOf(d.dataset.k) > -1) d.open = true; });
+  try { await envoyerRecrutementJeune(ev, ent, ent.rend); }
+  catch (err) {
+    ent.rend = avant; ev.rend = ev.entreprises.some(x => x.rend);
+    renderRecrutements();
+    showError('Impossible d\'enregistrer votre choix. Vérifiez votre connexion et réessayez.');
+  }
+}
+
+async function saveRecrutementRecruteur(ei, ci, valeur) {
+  const ev = recrutementsData[ei], ent = ev.entreprises[ci];
+  ent.recruteur = String(valeur || '').trim();
+  try { await envoyerRecrutementJeune(ev, ent, true, ent.recruteur); } catch (err) { /* le nom reste saisi sur l'écran */ }
+}
+
+// Brouillon de mail (modèle « Recrutement en direct : comment se préparer ? »). Le jeune relit et envoie lui-même.
+function ouvrirMailRemerciement(ei, ci) {
+  const ev = recrutementsData[ei], ent = ev.entreprises[ci];
+  const champ = document.getElementById('rec-recruteur-' + ei + '-' + ci);
+  const recruteur = (champ ? champ.value : ent.recruteur || '').trim();
+  const m = ent.metiers.find(x => x.favori) || ent.metiers[0];
+  composerMailRemerciement(ent.nom, m ? m.metier : '', ev.date, recruteur);
+}
+
+function composerMailRemerciement(entNom, metierBrut, dateIso, recruteur) {
+  const ev = { date: dateIso }, ent = { nom: entNom };
+  const metier = String(metierBrut || '').replace(/\s+(CFC|AFP)\s*$/i, '').trim();
+  const metierBas = metier ? metier.charAt(0).toLowerCase() + metier.slice(1) : 'votre domaine';
+  const de = /^[aeiouyéèêàâîôûh]/i.test(metierBas) ? 'd\'' : 'de ';
+  const dateTxt = new Date(String(ev.date).slice(0, 10) + 'T12:00:00').toLocaleDateString('fr-CH', { day: 'numeric', month: 'long', year: 'numeric' });
+  const nom = (document.getElementById('youth-header-code') || {}).textContent || '';
+  const objet = 'Recrutement en direct ' + dateTxt + ' - Remerciement';
+  const corps = 'À l\'attention de la personne présente lors du recrutement en direct du ' + dateTxt + '\n'
+    + 'Bonjour ' + (recruteur || 'Madame, Monsieur') + ',\n\n'
+    + 'Je vous remercie pour le temps que vous m\'avez accordé lors du recrutement en direct du ' + dateTxt + ' et pour les informations partagées au sujet du métier ' + de + metierBas + '.\n\n'
+    + 'Notre échange a renforcé mon intérêt pour cette profession et pour ' + ent.nom + '. Je reste à votre disposition pour toute information complémentaire.\n\n'
+    + 'Avec mes meilleures salutations,\n\n' + nom.trim();
+  window.location.href = 'mailto:?subject=' + encodeURIComponent(objet) + '&body=' + encodeURIComponent(corps);
+}
+
+// Une bulle par métier : chaque lettre vise une place précise de l'entreprise.
+async function preparerLettreRecrutement(btn, ei, ci, mi) {
+  const ent = recrutementsData[ei].entreprises[ci];
+  const zone = document.getElementById('rec-lettre-' + ei + '-' + ci + '-' + mi);
+  if (zone.innerHTML.trim()) { zone.innerHTML = ''; btn.textContent = '✉ Préparer ma lettre'; return; }
+  const metier = ent.metiers[mi].metier;
+  btn.textContent = '✕ Fermer';
+  zone.innerHTML = '<div class="lettre-bulle"><div class="lettre-loading">✨ Génération en cours...</div></div>';
+  const cle = ent.nom + '||' + metier;
+  try {
+    let points = lettreRecCache[cle];
+    if (!points) {
+      points = await genererPointsLettre(metier, ent.nom, '');     // cache commun côté serveur (entreprise + métier)
+      lettreRecCache[cle] = points;
+    }
+    afficherBulleLettre(zone, recEsc(metier), recEsc(ent.nom), points);
+  } catch(e) {
+    zone.innerHTML = '<div class="lettre-bulle"><div class="lettre-error">' + formatErreurLettre(e.message) + '</div></div>';
+  }
+}
+
+// ── MES RENCONTRES : mémoire des recrutements en direct passés, sur la carte de l'événement ──
+// Données : entreprises « Je m'y rends » (get_recrutements : rend, recruteur, note_jeune) d'un événement passé ou du jour.
+function recHash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+function idCandRencontre(ev, ent) { return 'rec_' + recHash(ev.cle + '|' + ent.nom); }
+function metierRencontre(ent) {
+  const m = ent.metiers.find(x => x.favori) || ent.metiers[0];
+  return m ? m.metier : '';
+}
+function rencontreDansCandidatures(ev, ent) { return (allData[currentUser] || []).some(i => i.id === idCandRencontre(ev, ent)); }
+function rencontresDe(ev) {
+  return recJours(ev.date) <= 0 ? ev.entreprises.map((e, ci) => ({ e, ci })).filter(x => x.e.rend) : [];
+}
+
+function renderRencontresCard(ev, ei) {
+  const liste = rencontresDe(ev);
+  if (!liste.length) return '';
+  return '<details class="renc-section" data-ei="' + ei + '"' + (rencOuverts[ei] ? ' open' : '') + ' ontoggle="rencOuverts[' + ei + ']=this.open">'
+    + '<summary class="renc-summary"><span class="renc-summary-titre">Mes rencontres (' + liste.length + ')</span><span class="renc-chevron" aria-hidden="true"></span></summary>'
+    + liste.map(x => {
+      const e = x.e, ci = x.ci, dejaCand = rencontreDansCandidatures(ev, e);
+      return '<div class="renc-item">'
+        + '<div class="renc-nom">' + recEsc(e.nom) + '</div>'
+        + (e.metiers.length ? '<div class="renc-meta">' + recEsc(e.metiers.map(m => m.metier).join(', ')) + '</div>' : '')
+        + '<label class="renc-label" for="rec-recruteur-' + ei + '-' + ci + '">Personne rencontrée</label>'
+        + '<input type="text" id="rec-recruteur-' + ei + '-' + ci + '" class="renc-champ" maxlength="60" placeholder="Par exemple : Madame Dupont" autocomplete="off" value="' + recEsc(e.recruteur || '') + '" onchange="saveRencontreChamp(' + ei + ',' + ci + ',\'recruteur\',this.value)">'
+        + '<label class="renc-label" for="renc-note-' + ei + '-' + ci + '">Mes notes</label>'
+        + '<textarea id="renc-note-' + ei + '-' + ci + '" class="renc-champ" rows="2" maxlength="300" placeholder="Ce dont vous voulez vous souvenir" onchange="saveRencontreChamp(' + ei + ',' + ci + ',\'note\',this.value)">' + recEsc(e.note_jeune || '') + '</textarea>'
+        + '<div class="renc-actions">'
+        + '<button type="button" class="renc-btn" onclick="ouvrirMailRemerciement(' + ei + ',' + ci + ')">✉ Mail de remerciement</button>'
+        + '<button type="button" class="renc-btn" ' + (dejaCand ? 'disabled' : 'onclick="ajouterRencontreCandidature(' + ei + ',' + ci + ')"') + '>' + (dejaCand ? '✓ Dans mes candidatures' : 'Ajouter à mes candidatures') + '</button>'
+        + '</div></div>';
+    }).join('')
+    + '</details>';
+}
+
+async function saveRencontreChamp(ei, ci, champ, valeur) {
+  const ev = recrutementsData[ei], ent = ev.entreprises[ci];
+  const v = String(valeur || '').trim();
+  if (champ === 'recruteur') ent.recruteur = v; else ent.note_jeune = v;
+  try {
+    const params = '&code=' + encodeURIComponent(currentUser) + '&cle=' + encodeURIComponent(ev.cle) + '&entreprise=' + encodeURIComponent(ent.nom)
+      + '&rend=true&' + champ + '=' + encodeURIComponent(v);
+    const res = await fetch(gsUrl('save_recrutement_jeune', params));
+    const json = await res.json();
+    if (!json || json.success === false) throw new Error('save');
+  } catch(e) { toast('Impossible d\'enregistrer. Vérifiez votre connexion.', true); }
+}
+
+// Crée la candidature « Apprentissage » liée à la rencontre (identifiant stable : jamais en double)
+async function ajouterRencontreCandidature(ei, ci) {
+  const ev = recrutementsData[ei], ent = ev.entreprises[ci];
+  if (rencontreDansCandidatures(ev, ent)) return;
+  const dateTxt = new Date(String(ev.date).slice(0, 10) + 'T12:00:00').toLocaleDateString('fr-CH', { day: 'numeric', month: 'long', year: 'numeric' });
+  const item = {
+    id: idCandRencontre(ev, ent), type: 'Apprentissage', entreprise: ent.nom, metier: metierRencontre(ent),
+    date: String(ev.date).slice(0, 10), statut: 'Envoyée', date_rappel: '',
+    contact: ent.recruteur || '', telephone: '', email: '',
+    notes: ('Rencontré lors du recrutement en direct du ' + dateTxt + (ent.note_jeune ? '. ' + ent.note_jeune : '')).slice(0, 500),
+    stage_debut: '', stage_fin: '', stage_enregistre: '', stage_rapport: '', date_ajout: new Date().toISOString()
+  };
+  if (!allData[currentUser]) allData[currentUser] = [];
+  allData[currentUser].push(item);
+  renderRecrutements();
+  try {
+    await gsAppend(item);
+    renderYouth();
+    toast('Candidature ajoutée ✓');
+  } catch(e) {
+    allData[currentUser] = allData[currentUser].filter(x => x.id !== item.id);
+    renderRecrutements();
+    toast('Impossible d\'ajouter la candidature. Réessayez.', true);
+  }
+}
+
+// ── PASTILLE DE NOTIFICATIONS : historique de toutes les notifications push envoyées ──
+// Source : onglet Notifications (écrit par sendPushNotification). L'état « lu » est aussi gardé sur l'appareil.
+function sauverNotifLues() { try { localStorage.setItem('cap_notif_lues', JSON.stringify(Array.from(notifLuLocal).slice(-300))); } catch(e) {} }
+function notifEstLue(n) { return !!n.lu || notifLuLocal.has(n.id); }
+function nbNotifsNonLues() { return currentRole === 'youth' ? notifJournal.filter(n => !notifEstLue(n)).length : 0; }
+
+function majCloche(nomEcran) {
+  const visible = currentRole === 'youth' && ECRANS_CLOCHE.indexOf(nomEcran) > -1;
+  document.querySelectorAll('.notif-bell').forEach(b => b.classList.toggle('visible', visible));
+  if (visible && Date.now() - notifDernierChargement > 60000) chargerNotifs();
+  majPastille();
+}
+
+function majPastille() {
+  const n = nbNotifsNonLues();
+  document.querySelectorAll('.notif-count').forEach(c => { c.textContent = n > 9 ? '9+' : n; c.classList.toggle('on', n > 0); });
+  document.querySelectorAll('.notif-bell').forEach(b => b.setAttribute('aria-label', n > 0 ? 'Notifications, ' + n + ' non lue' + (n > 1 ? 's' : '') : 'Notifications'));
+}
+
+async function chargerNotifs() {
+  if (currentRole !== 'youth' || !currentUser) return;
+  notifDernierChargement = Date.now();
+  try {
+    const res = await fetch(gsUrl('get_notifications', '&code=' + encodeURIComponent(currentUser) + '&_=' + Date.now()), { cache: 'no-store' });
+    const data = await res.json();
+    if (Array.isArray(data)) notifJournal = data;
+  } catch(e) { /* on garde le journal déjà chargé */ }
+  majPastille();
+  if (document.getElementById('notif-overlay').classList.contains('open')) rendreNotifs();
+}
+
+function notifDate(iso) {
+  const d = new Date(iso); if (isNaN(d)) return '';
+  return d.toLocaleDateString('fr-CH', { day: 'numeric', month: 'long' }) + ' à ' + d.toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' });
+}
+
+function rendreNotifs() {
+  const liste = document.getElementById('notif-liste');
+  if (!notifJournal.length) { liste.innerHTML = '<div class="notif-vide">Aucune notification pour le moment.</div>'; return; }
+  liste.innerHTML = notifJournal.map(n => {
+    const lu = notifEstLue(n);
+    return '<button type="button" class="notif-item' + (lu ? '' : ' non-lu') + '" onclick="ouvrirNotif(\'' + recEsc(n.id) + '\')">'
+      + '<span class="notif-point" aria-hidden="true"></span><span>'
+      + '<div class="notif-item-titre">' + (lu ? '' : '<span style="position:absolute;left:-9999px">Non lu : </span>') + recEsc(n.titre) + '</div>'
+      + '<div class="notif-item-corps">' + recEsc(n.corps) + '</div>'
+      + '<div class="notif-item-date">' + recEsc(notifDate(n.date)) + '</div></span></button>';
+  }).join('');
+}
+
+function ouvrirNotifs() {
+  rendreNotifs();
+  document.getElementById('notif-overlay').classList.add('open');
+  chargerNotifs();
+}
+function fermerNotifs() { document.getElementById('notif-overlay').classList.remove('open'); }
+
+function marquerLue(id) {
+  const n = notifJournal.find(x => x.id === id);
+  if (!n || notifEstLue(n)) return;
+  notifLuLocal.add(id); sauverNotifLues(); majPastille();
+  fetch(gsUrl('mark_notifications_lues', '&code=' + encodeURIComponent(currentUser) + '&id=' + encodeURIComponent(id) + '&_=' + Date.now()), { cache: 'no-store' }).catch(() => {});
+}
+
+function marquerToutesLues() {
+  notifJournal.forEach(n => notifLuLocal.add(n.id));
+  sauverNotifLues(); majPastille(); rendreNotifs();
+  fetch(gsUrl('mark_notifications_lues', '&code=' + encodeURIComponent(currentUser) + '&_=' + Date.now()), { cache: 'no-store' }).catch(() => {});
+}
+
+// Attend que la carte demandée soit affichée (chargement asynchrone), puis la montre
+function montrerQuandPret(selecteur, ouvrir) {
+  let essais = 0;
+  const t = setInterval(() => {
+    const el = document.querySelector(selecteur);
+    if (el || ++essais > 15) {
+      clearInterval(t);
+      if (!el) return;
+      if (ouvrir) el.open = true;
+      el.scrollIntoView({ block: 'center' });
+    }
+  }, 300);
+}
+
+function ouvrirNotif(id) {
+  const n = notifJournal.find(x => x.id === id);
+  if (!n) return;
+  marquerLue(id);
+  fermerNotifs();
+  const versAlertes = () => { if (isMobileLayout()) goMobile('alertes'); else showAlertes(); };
+  const versCandidatures = (opts) => { if (isMobileLayout()) goMobile('youth', opts); else { renderYouth(); showScreen('youth'); } };
+  switch (n.cible) {
+    case 'relances': versCandidatures({ relances: true }); break;
+    case 'candidatures': versCandidatures(); break;
+    case 'annonces': versAlertes(); break;
+    case 'recrutements': versAlertes(); montrerQuandPret('.rec-card', false); break;
+    case 'rencontres': versAlertes(); montrerQuandPret('.renc-section', true); break;
+    default: break;
+  }
 }
 
 function formatAlertDate(dateStr) {
@@ -6658,7 +7186,18 @@ const TUTO_BULLES = {
     { v: 1, cible: '#mprofil-notif-main', pos: 'haut', texte: "Activez les notifications pour être prévenu des relances et des nouvelles places. Le tutoriel est terminé !", bouton: 'Terminer' },
   ],
 };
-const TUTO_VERSIONS = { intro: 1, dashboard: 1, youth: 1, alertes: 1, profil: 1, conseiller: 1 };
+const TUTO_VERSIONS = { intro: 1, dashboard: 1, youth: 1, alertes: 1, profil: 1, conseiller: 1, nouv: 1 };
+
+// ── NOUVEAUTÉS : bandeau fermable, et cartes détaillées sur demande ──────────
+// Le bandeau s'affiche une fois aux jeunes qui ont déjà vu l'introduction ; fermé ou parcouru,
+// il est marqué comme lu (rubrique « nouv »). Pour une prochaine série : changer ces cartes et augmenter TUTO_VERSIONS.nouv.
+const NOUV_TITRE = 'Nouveautés';
+const NOUV_DESC = 'Notifications, stage et recrutements en direct.';
+const NOUV_CARTES = [
+  { titre: 'La cloche de notifications', texte: "La cloche en haut à droite garde l'historique de toutes vos notifications. Les nouvelles sont en surbrillance. Touchez-en une pour ouvrir directement l'écran concerné." },
+  { titre: 'Le statut Stage', texte: "Quand vous décrochez un stage, passez la candidature au statut Stage et indiquez les dates. Le dernier jour, une notification vous rappelle de demander votre rapport de stage." },
+  { titre: 'Les recrutements en direct', texte: "Sur l'écran Annonces, retrouvez les recrutements en direct qui correspondent à vos projets. Touchez Je m'y rends pour être prévenu avant. Ensuite, Mes rencontres garde les personnes rencontrées, vos notes, un mail de remerciement tout prêt et l'ajout à vos candidatures." },
+];
 
 
 // ── TUTORIEL CONSEILLER ──────────────────────────────────────────────────────
@@ -6887,12 +7426,31 @@ function tutoIntroNext() {
   if (tutoIntroIdx < tutoIntroList.length - 1) { tutoIntroIdx++; tutoIntroRender(); }
   else tutoIntroEnd();
 }
+function nouveautesVisibles() {
+  if (currentRole !== 'youth' || !currentUser) return false;
+  const st = tutoLoad();
+  return (st.intro || 0) >= 1 && (st.nouv || 0) < TUTO_VERSIONS.nouv;
+}
+function renderNouveautes() {
+  const html = nouveautesVisibles()
+    ? '<div class="nouv-banner"><div class="nouv-texte"><div class="nouv-titre">' + NOUV_TITRE + '</div><div class="nouv-desc">' + NOUV_DESC + '</div></div>'
+      + '<button type="button" class="nouv-voir" onclick="nouveautesDecouvrir()">Découvrir</button>'
+      + '<button type="button" class="nouv-fermer" onclick="nouveautesFermer()" aria-label="Fermer les nouveautés">×</button></div>'
+    : '';
+  document.querySelectorAll('.nouv-zone').forEach(z => { z.innerHTML = html; });
+}
+function nouveautesFermer() { tutoMark('nouv'); renderNouveautes(); }
+function nouveautesDecouvrir() {
+  if (tutoActive) return;
+  tutoIntroStart(NOUV_CARTES, '', () => { tutoMark('nouv'); renderNouveautes(); });
+}
+
 function tutoIntroEnd() {
   document.getElementById('tuto-intro').classList.remove('show');
   tutoActive = false;
   // Cartes du tutoriel conseiller : on enchaîne avec les bulles, sans toucher à la progression des jeunes
   if (tutoIntroOnEnd) { const f = tutoIntroOnEnd; tutoIntroOnEnd = null; setTimeout(f, 200); return; }
-  tutoMark('intro');
+  tutoMark('intro'); tutoMark('nouv');   // un nouveau jeune voit déjà tout dans l'introduction
   setTimeout(() => tutoOnScreen(tutoIntroAfter || 'dashboard'), 200);
 }
 
