@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="2026.12.07-1">
-<meta name="app-update-level" content="major">
+<meta name="app-version" content="2026.12.10-1">
+<meta name="app-update-level" content="minor">
 <title>Suivi Candidatures</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1703,6 +1703,14 @@ tr:last-child td { border-bottom: none; }
 #coach .coach-skip{background:none;border:none;font:inherit;font-size:13px;color:oklch(52% 0.02 80);padding:6px 2px;cursor:pointer}
 #coach .coach-next{background:var(--m-accent, #3730A3);color:oklch(98% 0.005 80);border:none;border-radius:12px;padding:10px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#coach .coach-spot,#coach .coach-bubble{transition:none}}
+.th-tri{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;cursor:pointer;font:inherit;color:inherit;padding:2px 4px;margin:-2px -4px;border-radius:6px}
+.th-tri:hover{color:var(--text)}
+.th-tri:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.th-fleche{display:inline-block;min-width:10px;font-size:11px;color:var(--accent)}
+th[aria-sort="ascending"],th[aria-sort="descending"]{color:var(--text)}
+.tri-reset{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1.5px solid var(--border);border-radius:20px;background:var(--surface);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;white-space:nowrap}
+.tri-reset[hidden]{display:none}
+.tri-reset:hover{color:var(--text);border-color:var(--text2)}
 .bug-panel{margin-top:12px}
 .bug-panel[hidden]{display:none}
 .bug-lbl{display:block;font-family:'Public Sans',sans-serif;font-size:15px;font-weight:600;color:var(--m-ink);margin-bottom:4px}
@@ -2332,6 +2340,7 @@ tr:last-child td { border-bottom: none; }
           <option value="Reportée">Reportées</option>
           <option value="Stage">Stages décrochés</option>
         </select>
+        <button type="button" class="tri-reset" hidden onclick="setDetailSort(null)"></button>
       </div>
       <div class="filter-bar" id="detail-type-filter-bar" style="margin-bottom:14px">
         <button class="filter-btn active" onclick="setDetailTypeFilter('all',this)">Tous types</button>
@@ -2340,7 +2349,7 @@ tr:last-child td { border-bottom: none; }
       </div>
       <div class="table-wrap">
         <table id="detail-table">
-          <thead><tr><th>Type</th><th>Entreprise</th><th>Métier</th><th>Date</th><th>Statut</th><th>Contact</th><th>Notes</th></tr></thead>
+          <thead><tr><th data-tri="type" aria-sort="none"><button type="button" class="th-tri" onclick="setDetailSort('type')" title="Trier par type">Type<span class="th-fleche" aria-hidden="true"></span></button></th><th data-tri="entreprise" aria-sort="none"><button type="button" class="th-tri" onclick="setDetailSort('entreprise')" title="Trier par entreprise">Entreprise<span class="th-fleche" aria-hidden="true"></span></button></th><th data-tri="metier" aria-sort="none"><button type="button" class="th-tri" onclick="setDetailSort('metier')" title="Trier par métier">Métier<span class="th-fleche" aria-hidden="true"></span></button></th><th data-tri="date" aria-sort="none"><button type="button" class="th-tri" onclick="setDetailSort('date')" title="Trier par date">Date<span class="th-fleche" aria-hidden="true"></span></button></th><th data-tri="statut" aria-sort="none"><button type="button" class="th-tri" onclick="setDetailSort('statut')" title="Trier par statut">Statut<span class="th-fleche" aria-hidden="true"></span></button></th><th data-tri="contact" aria-sort="none"><button type="button" class="th-tri" onclick="setDetailSort('contact')" title="Trier par contact">Contact<span class="th-fleche" aria-hidden="true"></span></button></th><th data-tri="notes" aria-sort="none"><button type="button" class="th-tri" onclick="setDetailSort('notes')" title="Trier par notes">Notes<span class="th-fleche" aria-hidden="true"></span></button></th></tr></thead>
           <tbody id="detail-tbody"></tbody>
         </table>
       </div>
@@ -3092,6 +3101,7 @@ function setView(view) {
 }
 let detailFilter = 'all';
 let detailTypeFilter = 'all';
+let detailSort = null;   // { cle, dir } ; null = ordre par défaut (relances d'abord, puis date récente)
 let currentDetailCode = null;
 let currentDetailLastSeen = null; // date de lecture AVANT ouverture du dossier
 let jeunesMap = {}; // code -> nom
@@ -4248,6 +4258,7 @@ function showDetail(code) {
   // Réinitialiser les filtres
   detailFilter = 'all';
   detailTypeFilter = 'all';
+  detailSort = null;
 
   // Surbrillance
   grid.querySelectorAll('.youth-card').forEach(c => {
@@ -4309,8 +4320,10 @@ function renderDetailTable(code) {
   });
   if (detailFilter !== 'all') sorted = sorted.filter(i => i.statut === detailFilter);
   if (detailTypeFilter !== 'all') sorted = sorted.filter(i => i.type === detailTypeFilter);
+  if (detailSort) sorted = trierCandidatures(sorted, detailSort);
   const grid = document.getElementById('counselor-grid');
   const panelEl = grid?.querySelector('.detail-panel-inline') || document.getElementById('detail-panel');
+  majEnTetesTri(panelEl);
   const tbody = panelEl?.querySelector('#detail-tbody') || document.getElementById('detail-tbody');
   if (!sorted.length) {
     tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:20px">Aucune candidature dans cette catégorie</td></tr>`;
@@ -4343,6 +4356,58 @@ function renderDetailTable(code) {
   }).join('');
 }
 
+// ── TRI DES CANDIDATURES (page conseiller) ───────────────────────────────────
+// Clic sur un en-tête : croissant, puis décroissant, puis retour à l'ordre par défaut (sans tri).
+// La date démarre du plus récent. Les cases vides passent toujours en dernier. Le tri tient compte
+// des filtres statut et type, et repart de zéro à chaque ouverture ou fermeture d'un dossier.
+const TRI_LIBELLES = { type: 'Type', entreprise: 'Entreprise', metier: 'Métier', date: 'Date', statut: 'Statut', contact: 'Contact', notes: 'Notes' };
+const TRI_ORDRE_STATUT = ['Envoyée', 'Relancée', 'Entretien', 'Stage', 'Reportée', 'Refus'];
+
+function triValeur(item, cle) {
+  switch (cle) {
+    case 'date': { const t = item.date ? new Date(parseSheetDate(item.date)).getTime() : NaN; return isNaN(t) ? null : t; }
+    case 'statut': { const i = TRI_ORDRE_STATUT.indexOf(item.statut); return i < 0 ? (item.statut ? TRI_ORDRE_STATUT.length : null) : i; }
+    case 'notes': return String(item.notes || '').trim() || null;
+    default: return String(item[cle] || '').trim() || null;
+  }
+}
+
+function trierCandidatures(liste, tri) {
+  const sens = tri.dir === 'desc' ? -1 : 1;
+  return [...liste].sort((a, b) => {
+    const va = triValeur(a, tri.cle), vb = triValeur(b, tri.cle);
+    if (va === null && vb === null) return 0;
+    if (va === null) return 1;
+    if (vb === null) return -1;
+    const c = typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb), 'fr', { sensitivity: 'base', numeric: true });
+    return c * sens;
+  });
+}
+
+function setDetailSort(cle) {
+  if (!cle) detailSort = null;
+  else if (!detailSort || detailSort.cle !== cle) detailSort = { cle: cle, dir: cle === 'date' ? 'desc' : 'asc' };
+  else if (detailSort.dir === (cle === 'date' ? 'desc' : 'asc')) detailSort = { cle: cle, dir: cle === 'date' ? 'asc' : 'desc' };
+  else detailSort = null;
+  if (currentDetailCode) renderDetailTable(currentDetailCode);
+}
+
+function majEnTetesTri(panelEl) {
+  if (!panelEl) return;
+  panelEl.querySelectorAll('th[data-tri]').forEach(th => {
+    const actif = detailSort && detailSort.cle === th.dataset.tri;
+    th.setAttribute('aria-sort', actif ? (detailSort.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+    const f = th.querySelector('.th-fleche');
+    if (f) f.textContent = actif ? (detailSort.dir === 'asc' ? '↑' : '↓') : '';
+  });
+  const reset = panelEl.querySelector('.tri-reset');
+  if (reset) {
+    reset.hidden = !detailSort;
+    if (detailSort) reset.textContent = 'Tri : ' + TRI_LIBELLES[detailSort.cle].toLowerCase() + ' ' + (detailSort.dir === 'asc' ? '↑' : '↓') + '  ×';
+    reset.setAttribute('aria-label', 'Retirer le tri et revenir à l\'ordre par défaut');
+  }
+}
+
 function closeDetail() {
   const grid = document.getElementById('counselor-grid');
   const inlinePanel = grid?.querySelector('.detail-panel-inline');
@@ -4351,6 +4416,7 @@ function closeDetail() {
   currentDetailLastSeen = null;
   detailFilter = 'all';
   detailTypeFilter = 'all';
+  detailSort = null;
   grid?.querySelectorAll('.youth-card').forEach(c => c.classList.remove('active'));
 }
 
