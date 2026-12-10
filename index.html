@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="app-version" content="2026.12.10-1">
+<meta name="app-version" content="2026.12.10-2">
 <meta name="app-update-level" content="minor">
 <title>Suivi Candidatures</title>
 <meta name="mobile-web-app-capable" content="yes">
@@ -1711,6 +1711,7 @@ th[aria-sort="ascending"],th[aria-sort="descending"]{color:var(--text)}
 .tri-reset{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1.5px solid var(--border);border-radius:20px;background:var(--surface);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;white-space:nowrap}
 .tri-reset[hidden]{display:none}
 .tri-reset:hover{color:var(--text);border-color:var(--text2)}
+@media (max-width:480px){.bug-desktop{display:none !important}}
 .bug-panel{margin-top:12px}
 .bug-panel[hidden]{display:none}
 .bug-lbl{display:block;font-family:'Public Sans',sans-serif;font-size:15px;font-weight:600;color:var(--m-ink);margin-bottom:4px}
@@ -2054,8 +2055,8 @@ th[aria-sort="ascending"],th[aria-sort="descending"]{color:var(--text)}
         🔔 <span id="alertes-count-badge">Nouvelles places</span>
         <span id="alertes-pastille" class="alertes-badge" style="display:none"></span>
       </button>
-      <button class="btn-logout" onclick="togglePushSubscription()" id="btn-push" title="Activer les rappels" style="padding:5px 10px;font-size:13px;margin-right:6px">
-        🔕 Rappels
+      <button class="btn-logout bug-desktop" id="bug-toggle-y" onclick="bugToggle('c','bug-toggle-y')" title="Signaler un problème" aria-label="Signaler un problème" aria-expanded="false" aria-controls="bug-panel-c" style="padding:5px 10px;font-size:13px;margin-right:6px">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><path d="M4 21V4"></path><path d="M4 4h13l-2 4 2 4H4"></path></svg>Signaler un problème
       </button>
     </div>
   </div>
@@ -2987,9 +2988,9 @@ let pushAbonne = false;
 function pushProprietaire() { try { return localStorage.getItem('cap_push_user') || ''; } catch(e) { return ''; } }
 function pushEstAMoi() { const o = pushProprietaire(); return !o || o === currentUser; }   // sans mémoire : ancien abonnement, on le garde
 async function updatePushButtonState() {
-  const btn = document.getElementById('btn-push');
+  const btn = document.getElementById('btn-push');   // absent depuis le retrait du bouton Rappels de l'en-tête : le réglage vit dans le profil
   const mainToggle = document.getElementById('mprofil-notif-main');
-  if (!btn || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
     if (btn) btn.style.display = 'none';
     if (mainToggle) mainToggle.disabled = true;
     setNotifSubTogglesDisabled(true);
@@ -3002,12 +3003,10 @@ async function updatePushButtonState() {
     const aMoi = !!sub && pushEstAMoi();
     pushAbonne = aMoi;
     if (aMoi) {
-      btn.textContent = '🔔 Rappels activés';
-      btn.title = 'Désactiver les rappels';
+      if (btn) { btn.textContent = '🔔 Rappels activés'; btn.title = 'Désactiver les rappels'; }
       if (mainToggle) mainToggle.checked = true;
     } else {
-      btn.textContent = '🔕 Rappels';
-      btn.title = 'Activer les rappels';
+      if (btn) { btn.textContent = '🔕 Rappels'; btn.title = 'Activer les rappels'; }
       if (mainToggle) mainToggle.checked = false;
     }
     setNotifSubTogglesDisabled(!aMoi);
@@ -3043,7 +3042,7 @@ async function togglePushSubscription() {
   }
 
   // Pas encore abonné → on demande la permission puis on s'abonne
-  btn.disabled = true;
+  if (btn) btn.disabled = true;
   try {
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') {
@@ -3070,7 +3069,7 @@ async function togglePushSubscription() {
   } catch (err) {
     showError('Impossible d\'activer les rappels : ' + err.message);
   } finally {
-    btn.disabled = false;
+    if (btn) btn.disabled = false;
     updatePushButtonState();
   }
 }
@@ -3632,9 +3631,11 @@ function bugCompter(k) {
   document.getElementById('bug-envoi-' + k).disabled = t.value.trim().length < 5;
 }
 
-function bugToggle(k) {
+let bugBtnPop = null;   // bouton qui a ouvert le panneau flottant (page conseiller ou en-tête jeune sur ordinateur)
+function bugToggle(k, btnId) {
   const panel = document.getElementById('bug-panel-' + k);
-  const btn = document.getElementById('bug-toggle-' + k);
+  const btn = document.getElementById(btnId || 'bug-toggle-' + k);
+  if (k === 'c') bugBtnPop = btn;
   const ouvrir = panel.hidden;
   if (k === 'c') bugFermerPop(true);
   if (ouvrir) {
@@ -3652,12 +3653,12 @@ function bugFermerPop(sansFocus) {
   const pop = document.getElementById('bug-panel-c');
   if (!pop || pop.hidden) return;
   pop.hidden = true;
-  const b = document.getElementById('bug-toggle-c'); if (b) b.setAttribute('aria-expanded', 'false');
+  const b = bugBtnPop || document.getElementById('bug-toggle-c'); if (b) b.setAttribute('aria-expanded', 'false');
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') bugFermerPop(); });
 document.addEventListener('click', e => {
   const pop = document.getElementById('bug-panel-c');
-  if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.closest('#bug-toggle-c')) bugFermerPop();
+  if (pop && !pop.hidden && !pop.contains(e.target) && !e.target.closest('#bug-toggle-c, #bug-toggle-y')) bugFermerPop();
 });
 
 async function bugEnvoyer(k) {
